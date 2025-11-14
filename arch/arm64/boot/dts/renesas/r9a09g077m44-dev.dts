@@ -158,6 +158,30 @@
 			reusable;
 			reg = <0x0 0xD0000000 0x0 0x10000000>;
 		};
+
+		cr52ddr: cr52ddr@3e0000000 {
+			compatible = "shared-dma-pool";
+			reg = <0x03 0xE0000000 0x0 0x9000000>;
+			no-map;
+		};
+
+		vdev0vring0: vdev0vring0@0x3E1000000 {
+			compatible = "shared-dma-pool";
+			reg = <0x3 0xE1000000 0x0 0x50000>;
+			no-map;
+		};
+
+		vdev0vring1: vdev0vring1@0x3E1050000 {
+			compatible = "shared-dma-pool";
+			reg = <0x3 0xE1050000 0x0 0x50000>;
+			no-map;
+		};
+
+		vdev0buffer: vdev0buffer@0x3E1200000 {
+			compatible = "shared-dma-pool";
+			reg = <0x3 0xE1200000 0x0 0x300000>;
+			no-map;
+		};
 	};
 
 	reg_1p8v: regulator0 {
