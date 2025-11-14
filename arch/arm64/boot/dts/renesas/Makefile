@@ -97,3 +97,8 @@ dtb-$(CONFIG_ARCH_R9A07G054) += r9a07g054l2-dev.dtb
 
 dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-dev.dtb
 dtb-$(CONFIG_ARCH_R9A09G087) += r9a09g087m44-dev.dtb
+
+# Extra DTBs for A55 support
+dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-dev-fsp-a551-support.dtb
+dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-dev-fsp-a552-support.dtb
+dtb-$(CONFIG_ARCH_R9A09G077) += r9a09g077m44-dev-fsp-a553-support.dtb
