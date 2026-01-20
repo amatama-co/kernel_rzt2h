@@ -833,7 +833,8 @@ static void rzt2h_gpio_free(struct gpio_chip *chip, unsigned int offset)
 	 * Set the GPIO as an input to ensure that the next GPIO request won't
 	 * drive the GPIO pin as an output.
 	 */
-	rzt2h_gpio_direction_input(chip, offset);
+	if (rzt2h_gpio_get_direction(chip, offset) == GPIO_LINE_DIRECTION_IN)
+		rzt2h_gpio_direction_input(chip, offset);
 }
 
 static const char * const rzt2h_gpio_names[] = {
