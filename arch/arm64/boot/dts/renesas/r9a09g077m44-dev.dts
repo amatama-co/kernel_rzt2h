@@ -1178,7 +1178,7 @@
 &adc1 {
 	pinctrl-0 = <&adc1_pins>;
 	pinctrl-names = "default";
-	status = "okay";
+	status = "disabled";
 };
 
 &adc2 {
