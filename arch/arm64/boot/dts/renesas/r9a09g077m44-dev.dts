@@ -649,13 +649,11 @@
 	};
 #endif
 
-#if !(SEL_SCI1_LCDC)
 	sci1_pins: sci1 {
-		pinmux = <RZT2H_PORT_PINMUX(18, 4, 0x14)>, /* SCI1_TXD */
-			 <RZT2H_PORT_PINMUX(18, 3, 0x14)>; /* SCI1_RXD */
+		pinmux = <RZT2H_PORT_PINMUX(11, 1, 0x14)>, /* SCI1_TXD */
+			 <RZT2H_PORT_PINMUX(11, 0, 0x14)>; /* SCI1_RXD */
 		bias-pull-up;
 	};
-#endif
 };
 
 &extal {
@@ -1215,13 +1213,11 @@
 	};
 };
 
-#if !(SEL_SCI1_LCDC)
 &sci1 {
 	pinctrl-0 = <&sci1_pins>;
 	pinctrl-names = "default";
 	status = "okay";
 };
-#endif
 
 #if !(SEL_GPT_SD0)
 &gpt02_0 {
