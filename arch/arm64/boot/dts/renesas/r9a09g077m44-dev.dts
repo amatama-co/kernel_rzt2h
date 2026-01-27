@@ -134,7 +134,7 @@
 
 	chosen {
 		bootargs = "ignore_loglevel";
-		stdout-path = "serial0:115200n8";
+		stdout-path = "serial1:115200n8";
 	};
 
 	memory@C4000000 {
