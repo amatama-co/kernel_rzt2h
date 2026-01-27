@@ -673,7 +673,7 @@
 &sci0 {
 	pinctrl-0 = <&sci0_pins>;
 	pinctrl-names = "default";
-	status = "okay";
+	status = "disabled";
 };
 
 #if (!SEL_SCI3_PTPOUT2)
