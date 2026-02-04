@@ -137,6 +137,12 @@
 		stdout-path = "serial1:115200n8";
 	};
 
+	gpio_keys {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&gpio_keys_config>;
+	};
+
 	memory@C4000000 {
 		device_type = "memory";
 		reg = <0x0 0xC4000000 0x0 0x3C000000>;
@@ -653,6 +659,12 @@
 		pinmux = <RZT2H_PORT_PINMUX(11, 1, 0x14)>, /* SCI1_TXD */
 			 <RZT2H_PORT_PINMUX(11, 0, 0x14)>; /* SCI1_RXD */
 		bias-pull-up;
+	};
+
+	gpio_keys_config: gpio-keys-config {
+		pins = "P3_3", "P4_5", "P0_6", "P28_5";
+		bias-pull-up;
+		input-schmitt-enable;
 	};
 };
 
