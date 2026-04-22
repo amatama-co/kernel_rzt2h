@@ -1476,7 +1476,7 @@
 			renesas,rz-core = <0x0>;
 			renesas,rz-swint = <10>;
 			renesas,rz-rsctbl = <0x3 0xE0000000>;
-			renesas,rz-start_address = <0x10061000>;
+			renesas,rz-start_address = <0x00000000>;
 			status = "okay";
 		};
 
