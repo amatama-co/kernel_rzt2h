@@ -14,6 +14,8 @@
 
 #define CR52_ATCM_START			(0x00000000)
 #define CR52_ATCM_END			(0x0007FFFF)
+#define CR52_ATCM_VECT_SIZE		(0x00000080)
+#define CR52_ATCM_TEXT_OFFSET		(0x00000100)
 #define CR52_BTCM_START			(0x00100000)
 #define CR52_BTCM_END			(0x0010FFFF)
 #define CR52_BTCM_OFFSET		(0x00002000)
@@ -42,7 +44,9 @@
 #define BSP_PRV_RESET_KEY_AUTO_RELEASE					(0x4321A502)
 #define BSP_PRV_RESET_RELEASE_KEY						(0x00000000)
 #define BSP_PRV_ATCM_AXIS_CR520_ADDRESS 				(0x20000000)
+#define BSP_PRV_BTCM_AXIS_CR520_ADDRESS 				(0x20100000)
 #define BSP_PRV_ATCM_AXIS_CR521_ADDRESS 				(0x21000000)
+#define BSP_PRV_BTCM_AXIS_CR521_ADDRESS 				(0x21100000)
 #define BSP_PRV_IMAGE_INFO_BRANCH_INSTRUCTION_CR520 	(0xE51FF004)
 #define BSP_PRV_IMAGE_INFO_BRANCH_INSTRUCTION_CR521 	(0xE51FF000)
 #define BSP_PRV_IMAGE_INFO_BRANCH_ADDRESS_CR520 		(0x10061000)
@@ -181,14 +185,19 @@ static int rz_rproc_start(struct rproc *rproc)
 {
 	struct device *dev = rproc->dev.parent;
 	struct rz_rproc_pdata *pdata = rproc->priv;
+	void __iomem *sysram_base;
 	void __iomem *atcm_base_0;
 	void __iomem *atcm_base_1;
+	void __iomem *btcm_base_0;
 	void __iomem *prcrs_base;
 	void __iomem *prcrn_base;
 	void __iomem *cpu1halt_base;
 	void __iomem *sstpcr7_base;
 	void __iomem *reg_base1;
 	void __iomem *reg_base2;
+	void __iomem *src;
+	void __iomem *dst;
+	size_t size;
 	u32 reg_val;
 
 	/* Ioremap used register*/
@@ -199,12 +208,13 @@ static int rz_rproc_start(struct rproc *rproc)
 	}
 
 	prcrn_base = ioremap(PRCRN, 0x4);	
-	if (!prcrs_base) {
+	if (!prcrn_base) {
 		dev_err(&rproc->dev,"Failed to map memory\n");
 		return -ENOMEM;
 	}
 
-	atcm_base_0 = ioremap(BSP_PRV_ATCM_AXIS_CR520_ADDRESS, 0x4);
+	atcm_base_0 = ioremap(BSP_PRV_ATCM_AXIS_CR520_ADDRESS,
+			      CR52_ATCM_END - CR52_ATCM_START);
 	if (!atcm_base_0) {
 		dev_err(&rproc->dev, "Failed to map memory\n");
 		return -ENOMEM;
@@ -212,6 +222,19 @@ static int rz_rproc_start(struct rproc *rproc)
 
 	atcm_base_1 = ioremap(BSP_PRV_ATCM_AXIS_CR521_ADDRESS, 0x8);
 	if (!atcm_base_1) {
+		dev_err(&rproc->dev, "Failed to map memory\n");
+		return -ENOMEM;
+	}
+
+	btcm_base_0 = ioremap(BSP_PRV_BTCM_AXIS_CR520_ADDRESS,
+			      CR52_BTCM_END - CR52_BTCM_START);
+	if (!atcm_base_0) {
+		dev_err(&rproc->dev, "Failed to map memory\n");
+		return -ENOMEM;
+	}
+
+	sysram_base = ioremap(CR52_SRAM_BASE, CR52_SRAM_END - CR52_SRAM_BASE);
+	if (!sysram_base) {
 		dev_err(&rproc->dev, "Failed to map memory\n");
 		return -ENOMEM;
 	}
@@ -253,9 +276,31 @@ static int rz_rproc_start(struct rproc *rproc)
 
 	if(pdata->core == 0)
 	{
-		/* Store the instruction code to start address of the ATCM of CPU0 via AXIS interface*/
-		iowrite32(BSP_PRV_IMAGE_INFO_BRANCH_INSTRUCTION_CR520, atcm_base_0);
-		iowrite32(pdata->start_addr, atcm_base_0 + 0x4);
+		if (pdata->start_addr == 0) {
+			/* Mapping data (.intvec) from ATCM of CPU0 is stored in SYSRAM and transferred to the AXIS interface */
+			src = sysram_base;
+			dst = atcm_base_0;
+			size = CR52_ATCM_VECT_SIZE;
+			memcpy_toio(dst, src, size);
+
+			/* Mapping data (.text) from ATCM of CPU0 is stored in SYSRAM and transferred to the AXIS interface */
+			src = (u8 __iomem *)sysram_base + CR52_ATCM_TEXT_OFFSET;
+			dst = (u8 __iomem *)atcm_base_0 + CR52_ATCM_TEXT_OFFSET;
+			size = CR52_ATCM_END - CR52_ATCM_TEXT_OFFSET;
+			memcpy_toio(dst, src, size);
+
+			/* Mapping data (.loader_text) from BTCM of CPU0 is stored in SYSRAM and transferred to the AXIS interface */
+			src = (u8 __iomem *)sysram_base + (BSP_PRV_BTCM_AXIS_CR520_ADDRESS - BSP_PRV_ATCM_AXIS_CR520_ADDRESS + CR52_BTCM_OFFSET);
+			dst = (u8 __iomem *)btcm_base_0 + CR52_BTCM_OFFSET;
+			size = CR52_BTCM_END - (BSP_PRV_BTCM_AXIS_CR520_ADDRESS - BSP_PRV_ATCM_AXIS_CR520_ADDRESS + CR52_BTCM_OFFSET);
+			memcpy_toio(dst, src, size);
+		}
+		else
+		{
+			/* Store the instruction code to start address of the ATCM of CPU0 via AXIS interface*/
+			iowrite32(BSP_PRV_IMAGE_INFO_BRANCH_INSTRUCTION_CR520, atcm_base_0);
+			iowrite32(pdata->start_addr, atcm_base_0 + 0x4);
+		}
 
 		/* Reset CR52_0 and release the reset state by setting 0x4321A502 to SWRCPU0 register */
 		iowrite32(BSP_PRV_RESET_KEY_AUTO_RELEASE, reg_base1 + 0x220);			//SWRCPU0 (0x81280220)
@@ -274,7 +319,7 @@ static int rz_rproc_start(struct rproc *rproc)
 		do
 		{
 			reg_val = ioread32(sstpcr7_base);
-		} while (reg_val & SSTPCR7_AXIS1_ACK_MASK != 0);
+		} while ((reg_val & SSTPCR7_AXIS1_ACK_MASK) != 0);
 
 		/* Store the instruction code to start address of the ATCM of CPU1 via AXIS interface */
 		iowrite64(BSP_PRV_IMAGE_INFO_BRANCH_INSTRUCTION_CR521, atcm_base_1);
@@ -285,10 +330,12 @@ static int rz_rproc_start(struct rproc *rproc)
 	}
 
 	/* ioumap register */
+	iounmap(sysram_base);
 	iounmap(prcrs_base);
 	iounmap(prcrn_base);
 	iounmap(atcm_base_0);
 	iounmap(atcm_base_1);
+	iounmap(btcm_base_0);
 	iounmap(cpu1halt_base);
 	iounmap(sstpcr7_base);
 	iounmap(reg_base1);
