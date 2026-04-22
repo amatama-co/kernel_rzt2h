@@ -12,15 +12,21 @@
 
 #include "remoteproc_internal.h"
 
-#define CR52_SRAM_START 	(0x10000000)
-#define CR52_SRAM_END		(0x101FFFFF)
-#define CR52_DDR_START		(0xE0000000)
-#define CR52_DDR_END		(0xE1FFFFFF)
-#define CA55_SRAM_START 	(0x00000000)
-#define CA55_DDR_START		(0x300000000)
-#define CA55_DDR_CR52_START (0x3E0000000)
-#define CA55_DDR_CR52_END	(0x3E1FFFFFF)
-#define CR52_TO_CA55_MASK	(0x0FFFFFFFF)
+#define CR52_ATCM_START			(0x00000000)
+#define CR52_ATCM_END			(0x0007FFFF)
+#define CR52_BTCM_START			(0x00100000)
+#define CR52_BTCM_END			(0x0010FFFF)
+#define CR52_BTCM_OFFSET		(0x00002000)
+#define CR52_SRAM_START			(0x10000000)
+#define CR52_SRAM_BASE			(0x10001000)
+#define CR52_SRAM_END			(0x101FFFFF)
+#define CR52_DDR_START			(0xE0000000)
+#define CR52_DDR_END			(0xE1FFFFFF)
+#define CA55_SRAM_START 		(0x00000000)
+#define CA55_DDR_START			(0x300000000)
+#define CA55_DDR_CR52_START		(0x3E0000000)
+#define CA55_DDR_CR52_END		(0x3E1FFFFFF)
+#define CR52_TO_CA55_MASK		(0x0FFFFFFFF)
 
 #define RSTSR0				(0x80280200)
 #define SWRCPU0 			(0x81280220)
@@ -389,16 +395,23 @@ static void rz_rproc_kick(struct rproc *rproc, int vqid)
 
 static int cr52_to_ca55(u64 *da)
 {
-	if ((CR52_SRAM_END >= *da) && (*da >= CR52_SRAM_START)) {
+	if ((CR52_ATCM_END >= *da) && (*da >= CR52_ATCM_START)) {
+		*da = CR52_SRAM_BASE + *da;
+		return 0;
+	} else if ((CR52_BTCM_END >= *da) &&
+		   (*da >= (CR52_BTCM_START + CR52_BTCM_OFFSET))) {
+		*da = CR52_SRAM_BASE + CR52_BTCM_START + CR52_BTCM_OFFSET +
+		      (*da - CR52_BTCM_START - CR52_BTCM_OFFSET);
+		return 0;
+	} else if ((CR52_SRAM_END >= *da) && (*da >= CR52_SRAM_START)) {
 		*da = CA55_SRAM_START + *da;
 		return 0;
-	}
-	else if ((CR52_DDR_END >= *da) && (*da >= CR52_DDR_START)) {
+	} else if ((CR52_DDR_END >= *da) && (*da >= CR52_DDR_START)) {
 		*da = CA55_DDR_START + *da;
 		return 0;
-	}
-	else
+	} else {
 		return -EINVAL;
+	}
 }
 
 static void *rz_rproc_da_to_va(struct rproc *rproc, u64 da, size_t len)
