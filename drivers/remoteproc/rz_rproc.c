@@ -228,7 +228,7 @@ static int rz_rproc_start(struct rproc *rproc)
 
 	btcm_base_0 = ioremap(BSP_PRV_BTCM_AXIS_CR520_ADDRESS,
 			      CR52_BTCM_END - CR52_BTCM_START);
-	if (!atcm_base_0) {
+	if (!btcm_base_0) {
 		dev_err(&rproc->dev, "Failed to map memory\n");
 		return -ENOMEM;
 	}
