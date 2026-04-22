@@ -108,11 +108,11 @@
 #define SEL_SCI3_PTPOUT2       0
 
 /*
- * Set SEL_ESC_ETHSW_GMAC2 to below values to select using of:
- * - 0: ETHSW, I2C0, GMAC2 (default)
- * - 1: ESC
+ * Set SEL_ESC_I2C0 to below values to select using of:
+ * - 0: I2C0
+ * - 1: ESC (default)
  */
-#define SEL_ESC_ETHSW_GMAC2          0
+#define SEL_ESC_I2C0          0
 
 / {
 	model = "Renesas Development EVK based on r9a09g077m44";
@@ -127,14 +127,17 @@
 #endif
 		mmc0 = &sdhi0;
 		mmc1 = &sdhi1;
-#if (!SEL_ESC_ETHSW_GMAC2)
+#if (!SEL_ESC_I2C0)
 		i2c0 = &i2c0;
 #endif
 		i2c1 = &i2c1;
 		i2c2 = &i2c2;
+#if (SEL_ETHSS_PCIE)
 		eth0 = &gmac1;
-		eth1 = &gmac2;
 		eth2 = &gmac0;
+#else
+		eth0 = &gmac0;
+#endif
 	};
 
 	chosen {
@@ -352,7 +355,7 @@
 	};
 #endif
 
-#if (!SEL_ESC_ETHSW_GMAC2)
+#if (!SEL_ESC_I2C0)
 	sd1_pwr_en {
 		gpio-hog;
 		gpios = <RZT2H_GPIO(8, 5) GPIO_ACTIVE_HIGH>;
@@ -405,7 +408,7 @@
 	};
 #endif
 
-#if (!SEL_ESC_ETHSW_GMAC2)
+#if (!SEL_ESC_I2C0)
 	i2c0_pins: i2c0 {
 		pinmux = <RZT2H_PORT_PINMUX(23, 3, 0x17)>, /* SDA */
 			<RZT2H_PORT_PINMUX(23, 4, 0x17)>; /* SCL */
@@ -432,32 +435,22 @@
 			 <RZT2H_PORT_PINMUX(26, 2, 0x10)>;      /* MDIO1_MDIO */
 	};
 
-#if (!SEL_ESC_ETHSW_GMAC2)
-	mdio2_pins: gmac_mdio2 {
-		pinmux = <RZT2H_PORT_PINMUX(30, 5, 0x10)>,      /* MDIO2_MDC */
-			 <RZT2H_PORT_PINMUX(30, 6, 0x10)>;      /* MDIO2_MDIO */
-	};
-
 	ethsw_pins: ethsw_pins {
 		pinmux = <RZT2H_PORT_PINMUX(21, 4, 0x11)>,      /* ETHSW_MDC */
 			 <RZT2H_PORT_PINMUX(21, 5, 0x11)>,      /* ETHSW_MDIO */
 			 <RZT2H_PORT_PINMUX(21, 6, 0x11)>,      /* ETHSW_PHYLINK0 */
-			 <RZT2H_PORT_PINMUX(26, 3, 0x11)>,      /* ETHSW_PHYLINK1 */
 			 <RZT2H_PORT_PINMUX(30, 7, 0x11)>,      /* ETHSW_PHYLINK2 */
-			 <RZT2H_PORT_PINMUX(17, 6, 0x11)>,      /* ETHSW_PTPOUT0 */
 			 <RZT2H_PORT_PINMUX(17, 7, 0x11)>,      /* ETHSW_PTPOUT1 */
 #if (SEL_SCI3_PTPOUT2)
 			 <RZT2H_PORT_PINMUX(14, 0, 0x11)>,      /* ETHSW_PTPOUT2 */
 #endif
 			 <RZT2H_PORT_PINMUX(18, 7, 0x11)>;      /* ETHSW_PTPOUT3 */
 	};
-#else
+#if (SEL_ESC_I2C0)
 	esc_pins: esc_pins {
 		pinmux = <RZT2H_PORT_PINMUX(21, 4, 0x12)>,      /* ESC_MDC */
 			 <RZT2H_PORT_PINMUX(21, 5, 0x12)>,      /* ESC_MDIO */
-			 <RZT2H_PORT_PINMUX(21, 6, 0x12)>,      /* ESC_PHYLINK0 */
 			 <RZT2H_PORT_PINMUX(26, 3, 0x12)>,      /* ESC_PHYLINK1 */
-			 <RZT2H_PORT_PINMUX(30, 7, 0x12)>,      /* ESC_PHYLINK2 */
 			 <RZT2H_PORT_PINMUX(23, 3, 0x12)>,	/* ESC_I2CCLK */
 			 <RZT2H_PORT_PINMUX(23, 4, 0x12)>,	/* ESC_I2CDATA */
 			 <RZT2H_PORT_PINMUX(11, 0, 0x12)>;	/* ESC_RESETOUT */
@@ -758,7 +751,7 @@
 };
 #endif
 
-#if (!SEL_ESC_ETHSW_GMAC2)
+#if (!SEL_ESC_I2C0)
 &i2c0 {
 	pinctrl-0 = <&i2c0_pins>;
 	pinctrl-names = "default";
@@ -880,36 +873,6 @@
 };
 #endif
 
-#if ((SEL_RSPI_ETHSS) && (!SEL_ESC_ETHSW_GMAC2))
-&gmac2 {
-	phy-handle = <&phy2>;
-	phy-mode = "rgmii-id";
-	pcs-handle = <&mii_conv2>;
-	status = "okay";
-	phy-reset-gpios = <&pinctrl RZT2H_GPIO(17, 5) GPIO_ACTIVE_HIGH>;
-	pinctrl-names = "default";
-	pinctrl-0 = <&mdio2_pins>;
-	enable-time-based-scheduling;
-	snps,force_thresh_dma_mode;
-	snps,tx_threshold = <128>;
-	snps,mtl-tx-config = <&mtl_tx_setup>;
-	snps,mtl-rx-config = <&mtl_rx_setup>;
-
-	mdio {
-		#address-cells = <1>;
-		#size-cells = <0>;
-		phy2: ethernet-phy@2 {
-			compatible = "ethernet-phy-id0007.0772";
-			phy-mode = "rgmii-id";
-			vsc8531,led-0-mode = <VSC8531_LINK_ACTIVITY>;
-			vsc8531,led-1-mode = <VSC8531_LINK_ACTIVITY>;
-			vsc8531,led-1-combine-disable;
-			reg = <2>;
-		};
-	};
-};
-#endif
-
 &ethss {
 	status = "okay";
 	pinctrl-names = "default";
@@ -922,10 +885,8 @@
 		    <&eth3_pins>,
 #endif
 		    <&eth0_pins>;
-#if (!SEL_ESC_ETHSW_GMAC2)
 	renesas,ethss-switch-portmanagement = <ETHSS_GMAC0_PORT>;
 	ethsw_pulse_gen_timer = <0>; /* Pulse generator use ETHSW timer 0 */
-#endif
 };
 
 #if (!SEL_ETHSS_PCIE)
@@ -941,7 +902,7 @@
 #endif
 #endif
 
-#if ((!SEL_ETHSW_ESC_LCDC) && (!SEL_ESC_ETHSW_GMAC2))
+#if (!SEL_ETHSW_ESC_LCDC)
 &ethsw {
 	status = "okay";
 	#address-cells = <1>;
@@ -968,14 +929,13 @@
 			reg = <0>;
 		};
 
-		phy1: ethernet-phy@1 {
+		phy2: ethernet-phy@2 {
 			compatible = "ethernet-phy-id0007.0772";
-			phy-mode = "mii";
-			max-speed = <100>;
+			phy-mode = "rgmii-id";
 			vsc8531,led-0-mode = <VSC8531_LINK_ACTIVITY>;
 			vsc8531,led-1-mode = <VSC8531_LINK_ACTIVITY>;
 			vsc8531,led-1-combine-disable;
-			reg = <1>;
+			reg = <2>;
 		};
 	};
 };
@@ -983,15 +943,28 @@
 
 &switch_port0 {
 	label = "lan0";
+	pcs-handle = <&mii_conv0>;
 	phy-mode = "mii";
 	phy-handle = <&phy0>;
 	status = "okay";
 };
 
 &switch_port1 {
+	/delete-property/ pcs-handle;
 	label = "lan1";
-	phy-mode = "mii";
-	phy-handle = <&phy1>;
+	status = "okay";
+	phy-mode = "internal";
+	fixed-link {
+		speed = <100>;
+		full-duplex;
+	};
+};
+
+&switch_port2 {
+	label = "lan2";
+	pcs-handle = <&mii_conv2>;
+	phy-mode = "rgmii-id";
+	phy-handle = <&phy2>;
 	status = "okay";
 };
 
@@ -1000,7 +973,7 @@
 };
 #endif
 
-#if ((!SEL_ETHSW_ESC_LCDC) && (SEL_ESC_ETHSW_GMAC2))
+#if ((!SEL_ETHSW_ESC_LCDC) && (SEL_ESC_I2C0))
 &esc {
 	status = "okay";
 	#address-cells = <1>;
@@ -1055,48 +1028,28 @@
 };
 
 &esc_port0 {
+	/delete-property/ pcs-handle;
 	label = "esc0";
-	phy-mode = "mii";
-	phy-handle = <&phy0>;
 	status = "okay";
+	phy-mode = "internal";
+	fixed-link {
+		speed = <100>;
+		full-duplex;
+	};
 };
 
 &esc_port1 {
 	label = "esc1";
+	pcs-handle = <&mii_conv1>;
 	phy-mode = "mii";
 	phy-handle = <&phy1>;
 	status = "okay";
 };
-
-&esc_port2 {
-	label = "esc2";
-	phy-mode = "rgmii-id";
-	phy-handle = <&phy2>;
-	status = "okay";
-};
 #endif
 
-#if (!SEL_ESC_ETHSW_GMAC2)
 &mii_conv0 {
 	renesas,ethss-port = <ETHSS_SWITCH_PORT0>;
 	renesas,ethsw-phylink = <0>;
-	status = "okay";
-};
-
-&mii_conv1 {
-	renesas,ethss-port = <ETHSS_SWITCH_PORT1>;
-	renesas,ethsw-phylink = <0>;
-	status = "okay";
-};
-
-&mii_conv2 {
-	renesas,ethss-port = <ETHSS_GMAC2_PORT>;
-	status = "okay";
-};
-#else
-&mii_conv0 {
-	renesas,ethss-port = <ETHSS_ETHERCAT_PORT0>;
-	renesas,esc-phylink = <0>;
 	status = "okay";
 };
 
@@ -1107,11 +1060,10 @@
 };
 
 &mii_conv2 {
-	renesas,ethss-port = <ETHSS_ETHERCAT_PORT2>;
-	renesas,esc-phylink = <0>;
+	renesas,ethss-port = <ETHSS_SWITCH_PORT2>;
+	renesas,ethsw-phylink = <0>;
 	status = "okay";
 };
-#endif
 &mii_conv3 {
 	renesas,ethss-port = <ETHSS_GMAC1_PORT>;
 	status = "okay";
