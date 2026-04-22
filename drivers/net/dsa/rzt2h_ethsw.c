@@ -256,7 +256,7 @@ static void ethsw_phylink_mac_link_up(struct dsa_switch *ds, int port,
 		      ETHSW_CMD_CFG_TX_CRC_APPEND;
 	struct ethsw *ethsw = ds->priv;
 
-	if (port != ETHSW_CPU_PORT) {
+	if ((port != ETHSW_CPU_PORT) && (ethsw->pcs[port])) {
 		ethss_switchcore_adjust(ethsw->pcs[port], duplex, speed);
 		ethss_link_up(ethsw->pcs[port], interface, speed, duplex);
 	}
@@ -1806,7 +1806,7 @@ static int ethsw_probe(struct platform_device *pdev)
 
 	ethsw->ethss->ethsw_base = ethsw->base;
 
-	ethsw->reset = devm_gpiod_get(&pdev->dev, "phy-reset", GPIOD_OUT_HIGH);
+	ethsw->reset = devm_gpiod_get_optional(&pdev->dev, "phy-reset", GPIOD_OUT_HIGH);
 	if (IS_ERR(ethsw->reset)) {
 		ret = PTR_ERR(ethsw->reset);
 		goto free_pcs;
