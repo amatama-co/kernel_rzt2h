@@ -13,6 +13,11 @@
 #include <dt-bindings/net/mscc-phy-vsc8531.h>
 
 /*
+ * For RZT2H 9axis_motor + ECAT demo
+ */
+#define MOTOR_DEMO	1
+
+/*
  * Select SDHI0 or eMMC support
  * SEL_SD0 = 0: SDHI
  * SEL_SDO = 1: eMMC (default)
@@ -31,7 +36,7 @@
  * - 0: RSPI0
  * - 1: ETHSS (default)
  */
-#define SEL_RSPI_ETHSS		1
+#define SEL_RSPI_ETHSS		0
 
 /*
  * Set SEL_ETHSW_ESC_LCDC to below values to select using of:
@@ -45,7 +50,7 @@
  * - 0: PCIE
  * - 1: ETHSS (default)
  */
-#define SEL_ETHSS_PCIE		1
+#define SEL_ETHSS_PCIE		0
 
 /*
  * Set SEL_PCIE_RC_EP to below values to select using of:
@@ -59,18 +64,18 @@
  *  SEL_SCI1_LCDC=0: SCI1
  *  SEL_SCI1_LCDC=1: LCDC (default)
  */
-#define SEL_SCI1_LCDC		1
+#define SEL_SCI1_LCDC		0
 
 /*
  * Set SEL_GPT_SD0 to below values to select using of:
  * - 0 : GPT
  * - 1 : SD0 (default)
  */
-#define SEL_GPT_SD0		1
+#define SEL_GPT_SD0		0
 
 /* Select function support POEG (1: enabled, 0 : disabled) */
 
-#define POEG_SUPPORT		1
+#define POEG_SUPPORT		0
 
 /*
  * MTU3 macros are created to support setting pinctrl and properties in order
@@ -83,8 +88,8 @@
  * MTU3_32BIT_PHASE_COUNTING_SELECT: Select 32-bit phase counting mode; this
  * macro is used along with MTU3_PHASE_COUNTING_SUPPORT.
  */
-#define MTU3_PWM_SUPPORT			1
-#define MTU3_PWM_COMPLEMENTARY_SELECT		1
+#define MTU3_PWM_SUPPORT			0
+#define MTU3_PWM_COMPLEMENTARY_SELECT		0
 #define MTU3_PHASE_COUNTING_SUPPORT		0
 #define MTU3_32BIT_PHASE_COUNTING_SELECT	0
 
@@ -93,7 +98,7 @@
  * PWM signals. Note: This macro must be enabled along with macros MTU3_PWM_SUPPORT
  * and MTU3_PWM_COMPLEMENTARY_SELECT to fully take effect.
  */
-#define POE3_SUPPORT		1
+#define POE3_SUPPORT		0
 
 /*
  * Set SEL_SCI3_PTPOUT2 to below values to select using of:
@@ -356,6 +361,7 @@
 	};
 #endif
 
+#if (!MOTOR_DEMO)
 	sdhi0_pins: sd0 {
 		sd0_data {
 			pinmux = <RZT2H_PORT_PINMUX(12, 2, 0x29)>, /* SD0_DATA0 */
@@ -374,6 +380,7 @@
 				 <RZT2H_PORT_PINMUX(22, 5, 0x29)>; /* SD0_CD  */
 		};
 	};
+#endif /* MOTOR_DEMO */
 
 	sdhi1_pins: sd1 {
 		sd1_data {
@@ -390,6 +397,7 @@
 		};
 	};
 
+#if (!MOTOR_DEMO)
 #if !(SEL_GPT_SD0)
 	gpt02_0_pins: gpt02_0 {
 		pinmux = <RZT2H_PORT_PINMUX(2, 5, 0x09)>, /* Channel A GTIOC02_0A */
@@ -417,6 +425,7 @@
 			<RZT2H_PORT_PINMUX(31, 7, 0x1A)>; /* MISO */
 	};
 #endif
+#endif /* MOTOR_DEMO */
 
 	mdio1_pins: gmac_mdio1 {
 		pinmux = <RZT2H_PORT_PINMUX(26, 1, 0x10)>,      /* MDIO1_MDC */
@@ -583,6 +592,7 @@
 		pinmux = <RZT2H_PORT_PINMUX(0, 0, 0x13)>; /* VBUS */
 	};
 
+#if (!MOTOR_DEMO)
 	xspi1_pins: xspi1 {
 		xspi1_clk {
 			pinmux = <RZT2H_PORT_PINMUX(1, 0, 0x1C)>; /* XSPI1_CKP */
@@ -621,6 +631,7 @@
 	adc2_pins: adc2 {
 		pinmux = <RZT2H_PORT_PINMUX(4, 6, 0x1f)>; /* ADCTRG2# */
 	};
+#endif /* MOTOR_DEMO */
 
 #if (MTU3_PWM_SUPPORT || MTU3_PHASE_COUNTING_SUPPORT)
 	mtu3_pins: mtu3 {
@@ -666,6 +677,7 @@
 		bias-pull-up;
 		input-schmitt-enable;
 	};
+
 };
 
 &extal {
@@ -698,6 +710,7 @@
 };
 #endif
 
+#if (!MOTOR_DEMO)
 #if (SEL_GPT_SD0)
 #if (SEL_SD0)
 &sdhi0 {
@@ -721,6 +734,7 @@
 };
 #endif
 #endif
+#endif /* MOTOR_DEMO */
 
 &sdhi1 {
 	pinctrl-0 = <&sdhi1_pins>;
@@ -732,6 +746,7 @@
 	status = "okay";
 };
 
+#if (!MOTOR_DEMO)
 #if (!SEL_RSPI_ETHSS)
 &spi0 {
 	pinctrl-0 = <&spi0_pins>;
@@ -820,6 +835,7 @@
 	status = "okay";
 	timeout-sec = <60>;
 };
+#endif /* MOTOR_DEMO */
 
 &gmac0 {
 	status = "okay";
@@ -1099,6 +1115,7 @@
 	status = "okay";
 };
 
+#if (!MOTOR_DEMO)
 &ohci {
 	memory-region = <&global_cma>;
 	dr_mode = "otg";
@@ -1122,7 +1139,9 @@
 
 	status = "okay";
 };
+#endif /* MOTOR_DEMO */
 
+#if (!MOTOR_DEMO)
 #if (SEL_ETHSW_ESC_LCDC && SEL_SCI1_LCDC)
 &du {
 	pinctrl-0 = <&du_pins>;
@@ -1224,6 +1243,7 @@
 		};
 	};
 };
+#endif /* MOTOR_DEMO */
 
 &sci1 {
 	pinctrl-0 = <&sci1_pins>;
@@ -1231,6 +1251,7 @@
 	status = "okay";
 };
 
+#if (!MOTOR_DEMO)
 #if !(SEL_GPT_SD0)
 &gpt02_0 {
 	pinctrl-0 = <&gpt02_0_pins>;
@@ -1305,3 +1326,4 @@
 	};
 };
 #endif
+#endif /* MOTOR_DEMO */
