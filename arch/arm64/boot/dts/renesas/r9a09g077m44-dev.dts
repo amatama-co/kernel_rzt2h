@@ -666,11 +666,13 @@
 	};
 #endif
 
+#if !(SEL_SCI1_LCDC)
 	sci1_pins: sci1 {
-		pinmux = <RZT2H_PORT_PINMUX(11, 1, 0x14)>, /* SCI1_TXD */
-			 <RZT2H_PORT_PINMUX(11, 0, 0x14)>; /* SCI1_RXD */
+		pinmux = <RZT2H_PORT_PINMUX(18, 4, 0x14)>, /* SCI1_TXD */
+			 <RZT2H_PORT_PINMUX(18, 3, 0x14)>; /* SCI1_RXD */
 		bias-pull-up;
 	};
+#endif
 
 	gpio_keys_config: gpio-keys-config {
 		pins = "P3_3", "P4_5", "P0_6", "P28_5";
@@ -1245,11 +1247,13 @@
 };
 #endif /* MOTOR_DEMO */
 
+#if !(SEL_SCI1_LCDC)
 &sci1 {
 	pinctrl-0 = <&sci1_pins>;
 	pinctrl-names = "default";
 	status = "okay";
 };
+#endif
 
 #if (!MOTOR_DEMO)
 #if !(SEL_GPT_SD0)
